@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.app-container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  padding: 30px;
+  width: 100%;
+  max-width: 550px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: 15px;
+  min-height: 100px;
+}
+
+button {
+  padding: 10px 18px;
+  margin: 10px 5px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 15px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button i {
+  font-size: 16px;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+.generate {
+  background: linear-gradient(90deg, #0072ff, #00c6ff);
+  color: white;
+}
+
+.sample {
+  background: linear-gradient(90deg, #11998e, #38ef7d);
+  color: white;
+}
+
+.copy {
+  background: linear-gradient(90deg, #ff512f, #dd2476);
+  color: white;
+  display: none;
+}
+
+.output-container {
+  position: relative;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 10px;
+  word-wrap: break-word;
+}
+
+.output-container pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 16px;
+  text-align: left;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet);
+  background-size: 400%;
+  animation: slideColors 10s linear infinite;
+  color: white;
+  text-align: center;
+  padding: 10px 0;
+  font-weight: 500;
+  font-size: 15px;
+  overflow: hidden;
+}
+
+@keyframes slideColors {
+  0% { background-position: 0%; }
+  100% { background-position: 400%; }
+}
+
+footer span {
+  display: inline-block;
+  animation: moveText 10s linear infinite;
+  white-space: nowrap;
+}
+
+@keyframes moveText {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@media (max-width: 600px) {
+  .app-container {
+    padding: 20px;
+    max-width: 95%;
+  }
+}
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<title>Regex Generator</title>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="icon-header">
+    <i class="fa-solid fa-code"></i>
+  </div>
+
+  <textarea id="description" placeholder="Describe what you want (e.g. match all emails or 5-digit numbers)"></textarea>
+
+  <div class="button-group">
+    <button class="sample" onclick="insertSample()"><i class="fa-solid fa-flask"></i> Sample</button>
+    <button class="generate" onclick="generateRegex()"><i class="fa-solid fa-magic"></i> Generate Regex</button>
+    <button class="copy" id="copyBtn" onclick="copyRegex()"><i class="fa-solid fa-copy"></i> Copy</button>
+  </div>
+
+  <div class="output-container" id="outputContainer">
+    <pre id="result"></pre>
+  </div>
+</div>
+
+<footer>
+  <span>⚙ If there is any fault in any tool please let us know ⚙</span>
+</footer>
+
+<script>
+function insertSample() {
+  const samples = [
+    "match all email addresses",
+    "find 5-digit zip codes",
+    "extract phone numbers",
+    "match valid dates in YYYY-MM-DD format",
+    "detect all URLs in text"
+  ];
+  const random = samples[Math.floor(Math.random() * samples.length)];
+  document.getElementById("description").value = random;
+}
+
+function generateRegex() {
+  const desc = document.getElementById("description").value.trim();
+  const result = document.getElementById("result");
+  const copyBtn = document.getElementById("copyBtn");
+  if (!desc) {
+    result.textContent = "⚠ Please enter a description!";
+    copyBtn.style.display = "none";
+    return;
+  }
+
+  let regex = "";
+  if (desc.includes("email")) regex = "/^[\\w.-]+@[\\w.-]+\\.\\w+$/";
+  else if (desc.includes("number") || desc.includes("digit")) regex = "/\\d+/";
+  else if (desc.includes("date")) regex = "/\\d{4}-\\d{2}-\\d{2}/";
+  else if (desc.includes("phone")) regex = "/\\+?\\d{10,15}/";
+  else if (desc.includes("url")) regex = "/https?:\\/\\/[\\w.-]+\\.[a-z]{2,}/";
+  else regex = "/.*/";
+
+  result.textContent = regex;
+  copyBtn.style.display = "inline-flex";
+}
+
+function copyRegex() {
+  const text = document.getElementById("result").textContent;
+  navigator.clipboard.writeText(text);
+  alert("✅ Regex copied to clipboard!");
+}
+</script>
+
+</body>
+</html>
